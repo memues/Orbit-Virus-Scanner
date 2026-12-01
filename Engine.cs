@@ -107,6 +107,10 @@ internal sealed class Engine
         start.Environment["SYSTEM_RULES_BASE"]=rules;
         start.Environment["KICOMAV_SUPPRESS_WARNINGS"]="1";
         start.Environment["COLUMNS"]="4096"; // keep full paths in result lines (no "..." truncation)
+        // KicomAV keeps its cache under ~/.kicomav. Keep it inside Orbit's data folder so an elevated Orbit never
+        // loads state from the user-writable profile.
+        var home=Directory.CreateDirectory(Path.Combine(root,"kicom-home")).FullName;
+        start.Environment["USERPROFILE"]=home;start.Environment["HOME"]=home;
     }
     internal static async Task<int> Execute(string exe,string dir,IEnumerable<string> args,Action<string> report,CancellationToken ct){
         var start=new ProcessStartInfo(exe){UseShellExecute=false,WorkingDirectory=dir,RedirectStandardOutput=true,RedirectStandardError=true,RedirectStandardInput=true,CreateNoWindow=true,StandardOutputEncoding=Encoding.UTF8,StandardErrorEncoding=Encoding.UTF8};

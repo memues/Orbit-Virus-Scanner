@@ -16,7 +16,7 @@ using System.Windows.Threading;
 namespace Orbit;
 public partial class MainWindow : Window
 {
-    readonly Engine engine=new(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"OrbitVirusScanner"));
+    readonly Engine engine=new(Elevation.DataRoot());
     readonly ConcurrentQueue<string> lines=new();
     readonly DispatcherTimer timer=new(){Interval=TimeSpan.FromMilliseconds(150)};
     readonly ObservableCollection<Finding> findings=new();
@@ -32,6 +32,10 @@ public partial class MainWindow : Window
         vault=new(engine.Root);
         foreach(var name in new[]{"yara64","yarac64","k2","k2c","k2d"})Tool.Items.Add(new ComboBoxItem{Content=name});
         Status.Text=engine.Version is string v ? $"ClamAV {v}   ·   "+(engine.HasDefinitions?"Definitions available":"Update signatures before scanning") : "First use   ·   Download the engine, then update signatures";
+        if(Elevation.IsElevated){
+            Title+="  (Administrator)";Status.Text="Administrator   ·   "+Status.Text;
+            EntirePcNote.Text="Running as administrator: Entire PC scans every local fixed drive, including Windows system folders and other users' profiles. Engines, signatures and quarantine are kept in %ProgramData%\\OrbitVirusScanner, writable only by administrators. Files locked by Windows (for example pagefile.sys) are skipped and counted.";
+        }
         FindingsGrid.ItemsSource=findings;QuarantineGrid.ItemsSource=quarantined;
         foreach(var q in vault.Load())quarantined.Add(q);
         findings.CollectionChanged+=(_,_)=>RefreshHeader();quarantined.CollectionChanged+=(_,_)=>RefreshHeader();RefreshHeader();
@@ -129,7 +133,7 @@ public partial class MainWindow : Window
         line.Contains("WinError 5]",StringComparison.OrdinalIgnoreCase)||line.Contains("WinError 32]",StringComparison.OrdinalIgnoreCase)||
         line.StartsWith("PermissionError",StringComparison.Ordinal);
     const int SkipLinesShown=25;
-    static string Skipped(int n)=>n==0?"":$" · {n:N0} protected item(s) skipped (administrator or other-user only)";
+    static string Skipped(int n)=>n==0?"":Elevation.IsElevated?$" · {n:N0} locked or protected item(s) skipped":$" · {n:N0} protected item(s) skipped (administrator or other-user only)";
 
     // ---------- findings ----------
     void AddFinding(string engineName,string threat,string path)=>Dispatcher.InvokeAsync(()=>{
@@ -153,7 +157,7 @@ public partial class MainWindow : Window
         else Report("The file no longer exists: "+f.Path);
     }
     static string Why(Exception ex)=>ex switch{
-        UnauthorizedAccessException=>"needs administrator rights or belongs to another user — left unchanged",
+        UnauthorizedAccessException=>Elevation.IsElevated?"access denied (protected by Windows) — left unchanged":"needs administrator rights or belongs to another user — left unchanged",
         IOException io when io.HResult==unchecked((int)0x80070020)=>"in use by another program — close it and try again",
         FileNotFoundException=>"no longer exists",
         _=>ex.Message};
