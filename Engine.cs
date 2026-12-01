@@ -96,9 +96,14 @@ internal sealed class Engine
     public async Task<int> Run(string tool,IEnumerable<string> args,Action<string> report,CancellationToken ct) {
         var version=Version??throw new InvalidOperationException("Download the scanning engine first.");
         string dir=Path.Combine(Engines,version);
-        var start=new ProcessStartInfo(Path.Combine(dir,tool+".exe")){UseShellExecute=false,WorkingDirectory=dir,RedirectStandardOutput=true,RedirectStandardError=true,RedirectStandardInput=true,CreateNoWindow=true,StandardOutputEncoding=Encoding.UTF8,StandardErrorEncoding=Encoding.UTF8};
+        return await Execute(Path.Combine(dir,tool+".exe"),dir,args,report,ct);
+    }
+    internal static async Task<int> Execute(string exe,string dir,IEnumerable<string> args,Action<string> report,CancellationToken ct){
+        var start=new ProcessStartInfo(exe){UseShellExecute=false,WorkingDirectory=dir,RedirectStandardOutput=true,RedirectStandardError=true,RedirectStandardInput=true,CreateNoWindow=true,StandardOutputEncoding=Encoding.UTF8,StandardErrorEncoding=Encoding.UTF8};
+        start.Environment["PYTHONUTF8"]="1";
+        start.Environment["PYTHONIOENCODING"]="utf-8";
         foreach(var a in args)start.ArgumentList.Add(a);
-        using var p=Process.Start(start)??throw new IOException("Cannot start "+tool);
+        using var p=Process.Start(start)??throw new IOException("Cannot start "+Path.GetFileName(exe));
         p.StandardInput.Close();
         async Task Drain(StreamReader reader){while(await reader.ReadLineAsync() is string line) report(line);}
         async Task Wait(){try{await p.WaitForExitAsync(ct);}catch(OperationCanceledException){if(!p.HasExited)p.Kill(true);throw;}}

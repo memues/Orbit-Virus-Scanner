@@ -8,7 +8,7 @@
   <TextBlock Text="Orbit Virus Scanner" FontSize="32" FontWeight="SemiBold"/>
   <Border Grid.Row="1" Background="#163E3B" Padding="16,11" CornerRadius="6" Margin="0,12,0,16"><TextBlock x:Name="Status" Foreground="White" FontSize="15" TextWrapping="Wrap"/></Border>
   <TabControl Grid.Row="2" x:Name="Tabs" Background="White" BorderBrush="#C5D4D4">
-   <TabItem Header="Scan"><ScrollViewer VerticalScrollBarVisibility="Auto"><StackPanel Margin="22">
+   <TabItem Header="ClamAV scan"><ScrollViewer VerticalScrollBarVisibility="Auto"><StackPanel Margin="22">
     <TextBlock Text="Scan files on this PC" FontSize="23" FontWeight="SemiBold"/>
     <TextBlock Text="Choose a file or folder. Findings are reported for review." Margin="0,5,0,14"/>
     <WrapPanel><Button Content="Choose file" Click="PickFile"/><Button Content="Choose folder" Click="PickFolder"/></WrapPanel>
@@ -16,8 +16,20 @@
     <WrapPanel><CheckBox x:Name="Recursive" Content="Include subfolders" IsChecked="True"/><CheckBox x:Name="Archives" Content="Scan archives" IsChecked="True"/><CheckBox x:Name="Pua" Content="Detect potentially unwanted apps"/><CheckBox x:Name="Encrypted" Content="Flag encrypted files"/></WrapPanel>
     <Button Content="Start scan" Click="Scan" HorizontalAlignment="Left" Background="#176756" Foreground="White" Margin="0,12,0,0"/>
    </StackPanel></ScrollViewer></TabItem>
-   <TabItem Header="Engine &amp; updates"><StackPanel Margin="22"><TextBlock Text="ClamAV engine" FontSize="23" FontWeight="SemiBold"/><TextBlock Margin="0,8,0,12" TextWrapping="Wrap" Text="Download the latest stable Windows x64 release from Cisco Talos. Orbit verifies its SHA-256 before installation in your user profile."/><WrapPanel><Button Content="Download / update engine" Click="Install"/><Button Content="Update signatures" Click="Update"/></WrapPanel><TextBlock Margin="0,8,0,4" Text="Signature updates connect to the official ClamAV mirrors."/><Button Content="Open local data folder" Click="OpenData" HorizontalAlignment="Left"/></StackPanel></TabItem>
+   <TabItem Header="ClamAV updates"><StackPanel Margin="22"><TextBlock Text="ClamAV engine" FontSize="23" FontWeight="SemiBold"/><TextBlock Margin="0,8,0,12" TextWrapping="Wrap" Text="Download the latest stable Windows x64 release from Cisco Talos. Orbit verifies its SHA-256 before installation in your user profile."/><WrapPanel><Button Content="Download / update engine" Click="Install"/><Button Content="Update signatures" Click="Update"/></WrapPanel><TextBlock Margin="0,8,0,4" Text="Signature updates connect to the official ClamAV mirrors."/><Button Content="Open local data folder" Click="OpenData" HorizontalAlignment="Left"/></StackPanel></TabItem>
    <TabItem Header="Toolkit"><ScrollViewer VerticalScrollBarVisibility="Auto"><StackPanel Margin="22"><TextBlock Text="Windows toolkit" FontSize="23" FontWeight="SemiBold"/><TextBlock TextWrapping="Wrap" Margin="0,6,0,10" Text="Enter one argument per line without shell quotes. Native tools run in a separate console."/><ComboBox x:Name="Tool" SelectedIndex="0" Width="240" HorizontalAlignment="Left" Margin="0,0,0,10"><ComboBoxItem>clamscan</ComboBoxItem><ComboBoxItem>freshclam</ComboBoxItem><ComboBoxItem>clamconf</ComboBoxItem><ComboBoxItem>sigtool</ComboBoxItem><ComboBoxItem>clamd</ComboBoxItem><ComboBoxItem>clamdscan</ComboBoxItem><ComboBoxItem>clamdtop</ComboBoxItem><ComboBoxItem>clambc</ComboBoxItem><ComboBoxItem>clamsubmit</ComboBoxItem></ComboBox><TextBox x:Name="Arguments" AcceptsReturn="True" Height="64" VerticalScrollBarVisibility="Auto" AutomationProperties.Name="Tool arguments" Margin="0,0,0,8"/><WrapPanel><Button Content="Run selected tool" Click="RunTool"/><Button Content="Show command reference" Click="HelpTool"/><Button Content="Open tools folder" Click="ToolsFolder"/><Button Content="ClamAV manual" Click="Manual"/></WrapPanel></StackPanel></ScrollViewer></TabItem>
+   <TabItem Header="YARA"><ScrollViewer VerticalScrollBarVisibility="Auto"><StackPanel Margin="22">
+    <TextBlock Text="YARA rule matching" FontSize="23" FontWeight="SemiBold"/><TextBlock Margin="0,6,0,10" Text="Compile your own rules or match a file or directory against a trusted rule set."/>
+    <WrapPanel><Button Content="Install YARA" Click="InstallYara"/><Button Content="Choose rules" Click="PickRules"/><Button Content="Choose file" Click="PickFile"/><Button Content="Choose folder" Click="PickFolder"/></WrapPanel>
+    <TextBlock x:Name="RulesPath" Text="No rule file selected" TextWrapping="Wrap"/><TextBlock Text="{Binding Text, ElementName=Target}" Margin="0,3,0,8" TextWrapping="Wrap"/>
+    <WrapPanel><Button Content="Match rules" Click="Match"/><Button Content="Compile rules…" Click="Compile"/></WrapPanel>
+   </StackPanel></ScrollViewer></TabItem>
+   <TabItem Header="KicomAV"><ScrollViewer VerticalScrollBarVisibility="Auto"><StackPanel Margin="22">
+    <TextBlock Text="KicomAV scanner" FontSize="23" FontWeight="SemiBold"/><TextBlock Margin="0,6,0,10" Text="Install the Python-based scanner and its client and daemon into a private user environment." TextWrapping="Wrap"/>
+    <WrapPanel><Button Content="Install / repair KicomAV" Click="InstallKicom"/><Button Content="Update KicomAV signatures" Click="KicomUpdate"/></WrapPanel>
+    <WrapPanel><Button Content="Choose file" Click="PickFile"/><Button Content="Choose folder" Click="PickFolder"/></WrapPanel>
+    <TextBlock Text="{Binding Text, ElementName=Target}" Margin="0,3,0,8" TextWrapping="Wrap"/><Button HorizontalAlignment="Left" Content="Scan with KicomAV" Click="KicomScan"/>
+   </StackPanel></ScrollViewer></TabItem>
   </TabControl>
   <DockPanel Grid.Row="3" Margin="0,12,0,3"><Button Content="Cancel operation" DockPanel.Dock="Right" x:Name="CancelButton" Click="Cancel" IsEnabled="False"/><TextBlock Text="Activity" FontWeight="SemiBold" VerticalAlignment="Center" FontSize="16"/></DockPanel>
   <TextBox x:Name="Log" Grid.Row="4" Background="#102B30" Foreground="#E6F3EF" FontFamily="Consolas" FontSize="12" IsReadOnly="True" Padding="10" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto" AutomationProperties.Name="Operation output"/>

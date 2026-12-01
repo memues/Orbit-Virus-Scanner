@@ -1,12 +1,12 @@
 # Orbit Virus Scanner
 
-Independent GPL-2.0-only Windows x64 desktop interface for the ClamAV engine. ClamAV is a registered trademark of Cisco. This project is independent of Cisco and the ClamAV team.
+Independent GPL-2.0-only Windows x64 desktop interface for ClamAV, YARA and KicomAV. ClamAV is a registered trademark of Cisco. This project is independent of Cisco and the ClamAV team.
 
 ## First use
 
-Open **Engine & updates**, select **Download / update engine**, then **Update signatures**. Internet access and disk space for the engine and databases are required. In **Scan**, choose a file or folder and select **Start scan**. The activity pane reports findings and access errors. Normal scans leave scanned files in place.
+Open **ClamAV updates**, select **Download / update engine**, then **Update signatures**. Internet access and disk space for the engine and databases are required. In **ClamAV scan**, choose a file or folder and select **Start scan**. The activity pane reports findings and access errors. Normal scans leave scanned files in place.
 
-The toolkit tab exposes the nine native Windows utilities, their command references and an advanced launcher. Enter one argument per line. Native tools have their own prerequisites. For example, clamdscan requires a configured clamd instance. In-app operations support cancellation. Advanced commands run independently. Orbit does not register a service, kernel driver or real-time antivirus provider.
+The YARA tab installs the verified 4.6.0 Windows distribution, compiles trusted rules and reports matches. The KicomAV tab installs KicomAV 0.41 and its client and daemon via a private CPython 3.13.17 runtime. Runtime and wheel downloads are SHA-256 checked. A fresh KicomAV installation ships with a small built-in signature set. Use its update action for additional definitions. The toolkit tab exposes the nine ClamAV Windows utilities plus yara64, yarac64, k2, k2c and k2d, their command references and an advanced launcher. Enter one argument per line. Native tools have their own prerequisites. For example, clamdscan requires a configured clamd instance. In-app operations support cancellation. Advanced commands run independently. Orbit does not register a service, kernel driver or real-time antivirus provider.
 
 ## Build
 
@@ -14,4 +14,4 @@ Use the .NET 8 SDK on Windows. Run `dotnet publish Orbit.csproj -c Release -r wi
 
 ## Privacy
 
-Scanning is local. Orbit has no account, analytics or telemetry. Engine downloads contact GitHub and its release hosts. Signature updates contact ClamAV infrastructure. These services receive network information such as your IP address. Advanced native commands have their own network behavior. In particular, clamsubmit can send user-selected samples to Cisco. Activity output stays in memory. The portable edition stores engines, databases and configuration under %LOCALAPPDATA%\OrbitVirusScanner. Close Orbit and its native tools before removing that directory to erase these files.
+Scanning is local. Orbit has no account, analytics or telemetry. Engine downloads contact GitHub and its release hosts. YARA downloads contact GitHub. KicomAV setup contacts NuGet and PyPI, and signature updates contact the engine provider. ClamAV signature updates contact ClamAV infrastructure. These services receive network information such as your IP address. Advanced native commands have their own network behavior. In particular, clamsubmit can send user-selected samples to Cisco. Activity output stays in memory. The portable edition stores engines, databases and configuration under %LOCALAPPDATA%\OrbitVirusScanner. Close Orbit and its native tools before removing that directory to erase these files.
