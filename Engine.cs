@@ -98,10 +98,21 @@ internal sealed class Engine
         string dir=Path.Combine(Engines,version);
         return await Execute(Path.Combine(dir,tool+".exe"),dir,args,report,ct);
     }
+    // KicomAV reads its signature folder from SYSTEM_RULES_BASE. Point it at a folder inside Orbit's user data
+    // so signature updates work without a hand-written ~/.kicomav/.env file and without administrator rights.
+    internal static void ToolEnvironment(ProcessStartInfo start,string root){
+        var name=Path.GetFileNameWithoutExtension(start.FileName);
+        if(name is not ("k2" or "k2c" or "k2d"))return;
+        var rules=Directory.CreateDirectory(Path.Combine(root,"kicom-rules")).FullName;
+        start.Environment["SYSTEM_RULES_BASE"]=rules;
+        start.Environment["KICOMAV_SUPPRESS_WARNINGS"]="1";
+        start.Environment["COLUMNS"]="4096"; // keep full paths in result lines (no "..." truncation)
+    }
     internal static async Task<int> Execute(string exe,string dir,IEnumerable<string> args,Action<string> report,CancellationToken ct){
         var start=new ProcessStartInfo(exe){UseShellExecute=false,WorkingDirectory=dir,RedirectStandardOutput=true,RedirectStandardError=true,RedirectStandardInput=true,CreateNoWindow=true,StandardOutputEncoding=Encoding.UTF8,StandardErrorEncoding=Encoding.UTF8};
         start.Environment["PYTHONUTF8"]="1";
         start.Environment["PYTHONIOENCODING"]="utf-8";
+        ToolEnvironment(start,dir);
         foreach(var a in args)start.ArgumentList.Add(a);
         using var p=Process.Start(start)??throw new IOException("Cannot start "+Path.GetFileName(exe));
         p.StandardInput.Close();
