@@ -116,6 +116,7 @@ internal sealed class Engine
         var start=new ProcessStartInfo(exe){UseShellExecute=false,WorkingDirectory=dir,RedirectStandardOutput=true,RedirectStandardError=true,RedirectStandardInput=true,CreateNoWindow=true,StandardOutputEncoding=Encoding.UTF8,StandardErrorEncoding=Encoding.UTF8};
         start.Environment["PYTHONUTF8"]="1";
         start.Environment["PYTHONIOENCODING"]="utf-8";
+        start.Environment["PYTHONUNBUFFERED"]="1"; // print each KicomAV result at once, so a cancel loses nothing
         ToolEnvironment(start,dir);
         foreach(var a in args)start.ArgumentList.Add(a);
         using var p=Process.Start(start)??throw new IOException("Cannot start "+Path.GetFileName(exe));

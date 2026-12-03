@@ -1,37 +1,61 @@
-<Window x:Class="Orbit.MainWindow" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" Title="Orbit Virus Scanner" Width="1080" Height="800" MinWidth="780" MinHeight="640" WindowStartupLocation="CenterScreen" Background="#F3F6F8" FontFamily="Segoe UI" Foreground="#162F34">
+<Window x:Class="Orbit.MainWindow" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" Title="Orbit Virus Scanner" Width="1080" Height="820" MinWidth="780" MinHeight="640" WindowStartupLocation="CenterScreen" Background="#F3F6F8" FontFamily="Segoe UI" Foreground="#162F34">
  <Window.Resources>
   <Style TargetType="Button"><Setter Property="Padding" Value="15,9"/><Setter Property="Margin" Value="0,0,8,6"/><Setter Property="Background" Value="#DFEDEA"/><Setter Property="Foreground" Value="#133D38"/><Setter Property="BorderBrush" Value="#B7D1CB"/><Setter Property="Cursor" Value="Hand"/></Style>
   <Style x:Key="Primary" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}"><Setter Property="Background" Value="#176756"/><Setter Property="Foreground" Value="White"/><Setter Property="BorderBrush" Value="#0F4E41"/>
    <Style.Triggers><Trigger Property="IsEnabled" Value="False"><Setter Property="Foreground" Value="#6E8486"/></Trigger></Style.Triggers></Style>
   <Style TargetType="CheckBox"><Setter Property="Margin" Value="0,5,18,5"/></Style>
   <Style TargetType="TabItem"><Setter Property="Padding" Value="18,9"/></Style>
+  <Style TargetType="Expander"><Setter Property="Margin" Value="0,18,0,0"/><Setter Property="Padding" Value="4,8,0,0"/></Style>
  </Window.Resources>
- <Grid Margin="30,22"><Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/><RowDefinition Height="155"/></Grid.RowDefinitions>
+ <Grid Margin="30,22"><Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/><RowDefinition Height="150"/></Grid.RowDefinitions>
   <TextBlock Text="Orbit Virus Scanner" FontSize="32" FontWeight="SemiBold"/>
   <Border Grid.Row="1" Background="#163E3B" Padding="16,11" CornerRadius="6" Margin="0,12,0,16"><TextBlock x:Name="Status" Foreground="White" FontSize="15" TextWrapping="Wrap"/></Border>
   <TabControl Grid.Row="2" x:Name="Tabs" Background="White" BorderBrush="#C5D4D4">
    <TabItem Header="ClamAV"><ScrollViewer VerticalScrollBarVisibility="Auto"><StackPanel Margin="22">
     <TextBlock Text="ClamAV scanner" FontSize="23" FontWeight="SemiBold"/>
-    <TextBlock Margin="0,6,0,10" TextWrapping="Wrap" Text="Download the latest stable Windows x64 engine from Cisco Talos (SHA-256 verified, installed in your user profile), update signatures from the official ClamAV mirrors, then scan a file, a folder or the entire PC."/>
-    <WrapPanel><Button Content="Download / update engine" Click="Install"/><Button Content="Update signatures" Click="Update"/><Button Content="Open local data folder" Click="OpenData"/></WrapPanel>
-    <WrapPanel><Button Content="Choose file" Click="PickFile"/><Button Content="Choose folder" Click="PickFolder"/><Button Content="Entire PC" Click="PickEntirePc" AutomationProperties.Name="Choose all local drives"/></WrapPanel>
-    <TextBox x:Name="Target" IsReadOnly="True" Padding="7" Margin="0,3,0,8" AutomationProperties.Name="Selected scan target"/>
-    <WrapPanel><CheckBox x:Name="Recursive" Content="Include subfolders" IsChecked="True"/><CheckBox x:Name="Archives" Content="Scan archives" IsChecked="True"/><CheckBox x:Name="Pua" Content="Detect potentially unwanted apps"/><CheckBox x:Name="Encrypted" Content="Flag encrypted files"/></WrapPanel>
-    <WrapPanel Margin="0,12,0,0"><Button Content="Start scan" Click="Scan" Style="{StaticResource Primary}"/><Button Content="Scan entire PC" Click="ScanEntirePc" Style="{StaticResource Primary}"/></WrapPanel>
+    <TextBlock Margin="0,6,0,10" TextWrapping="Wrap" Text="Download the latest stable Windows x64 engine from Cisco Talos (SHA-256 verified), update signatures from the official ClamAV mirrors, then scan a file, a folder or the entire PC. ClamAV, YARA and KicomAV scans can run at the same time."/>
+    <StackPanel x:Name="ClamActions">
+     <WrapPanel><Button Content="Download / update engine" Click="Install"/><Button Content="Update signatures" Click="Update"/><Button Content="Open local data folder" Click="OpenData"/></WrapPanel>
+     <WrapPanel><Button Content="Choose file" Tag="ClamAV" Click="PickFile"/><Button Content="Choose folder" Tag="ClamAV" Click="PickFolder"/><Button Content="Entire PC" Tag="ClamAV" Click="PickEntirePc" AutomationProperties.Name="ClamAV: choose all local drives"/></WrapPanel>
+     <TextBox x:Name="ClamTarget" IsReadOnly="True" Padding="7" Margin="0,3,0,8" AutomationProperties.Name="ClamAV scan target"/>
+     <WrapPanel><CheckBox x:Name="Recursive" Content="Include subfolders" IsChecked="True"/><CheckBox x:Name="Archives" Content="Scan archives" IsChecked="True"/><CheckBox x:Name="Pua" Content="Detect potentially unwanted apps"/><CheckBox x:Name="Encrypted" Content="Flag encrypted files"/></WrapPanel>
+     <WrapPanel Margin="0,12,0,0"><Button Content="Start scan" Click="Scan" Style="{StaticResource Primary}"/><Button Content="Scan entire PC" Click="ScanEntirePc" Style="{StaticResource Primary}"/></WrapPanel>
+    </StackPanel>
+    <Border x:Name="ClamRun" Visibility="Collapsed" Background="#EEF5F3" BorderBrush="#B7D1CB" BorderThickness="1" CornerRadius="6" Padding="12,10" Margin="0,12,0,0">
+     <DockPanel><Button x:Name="ClamCancel" Content="Cancel" Tag="ClamAV" Click="CancelJob" DockPanel.Dock="Right" VerticalAlignment="Center" Margin="12,0,0,0"/>
+      <StackPanel><ProgressBar x:Name="ClamBar" Height="14" Minimum="0" Maximum="100" Foreground="#176756" AutomationProperties.Name="ClamAV progress"/>
+       <TextBlock x:Name="ClamProgress" Margin="0,6,0,0" FontWeight="SemiBold" TextWrapping="Wrap"/>
+       <TextBlock x:Name="ClamCurrent" Foreground="#4A6266" TextTrimming="CharacterEllipsis"/></StackPanel></DockPanel></Border>
     <TextBlock x:Name="EntirePcNote" Margin="0,10,0,0" TextWrapping="Wrap" Foreground="#4A6266" Text="Entire PC scans every local fixed drive with your Windows account. No administrator approval is requested. Items that only an administrator or another user can open are skipped and counted in the summary."/>
+    <Expander x:Name="ClamTools" Header="ClamAV command-line tools (advanced)"/>
    </StackPanel></ScrollViewer></TabItem>
-   <TabItem Header="Toolkit"><ScrollViewer VerticalScrollBarVisibility="Auto"><StackPanel Margin="22"><TextBlock Text="Windows toolkit" FontSize="23" FontWeight="SemiBold"/><TextBlock TextWrapping="Wrap" Margin="0,6,0,10" Text="Enter one argument per line without shell quotes. Native tools run in a separate console."/><ComboBox x:Name="Tool" SelectedIndex="0" Width="240" HorizontalAlignment="Left" Margin="0,0,0,10"><ComboBoxItem>clamscan</ComboBoxItem><ComboBoxItem>freshclam</ComboBoxItem><ComboBoxItem>clamconf</ComboBoxItem><ComboBoxItem>sigtool</ComboBoxItem><ComboBoxItem>clamd</ComboBoxItem><ComboBoxItem>clamdscan</ComboBoxItem><ComboBoxItem>clamdtop</ComboBoxItem><ComboBoxItem>clambc</ComboBoxItem><ComboBoxItem>clamsubmit</ComboBoxItem></ComboBox><TextBox x:Name="Arguments" AcceptsReturn="True" Height="64" VerticalScrollBarVisibility="Auto" AutomationProperties.Name="Tool arguments" Margin="0,0,0,8"/><WrapPanel><Button Content="Run selected tool" Click="RunTool"/><Button Content="Show command reference" Click="HelpTool"/><Button Content="Open tools folder" Click="ToolsFolder"/><Button Content="ClamAV manual" Click="Manual"/></WrapPanel></StackPanel></ScrollViewer></TabItem>
    <TabItem Header="YARA"><ScrollViewer VerticalScrollBarVisibility="Auto"><StackPanel Margin="22">
-    <TextBlock Text="YARA rule matching" FontSize="23" FontWeight="SemiBold"/><TextBlock Margin="0,6,0,10" Text="Compile your own rules or match a file or directory against a trusted rule set."/>
-    <WrapPanel><Button Content="Install YARA" Click="InstallYara"/><Button Content="Choose rules" Click="PickRules"/><Button Content="Choose file" Click="PickFile"/><Button Content="Choose folder" Click="PickFolder"/><Button Content="Entire PC" Click="PickEntirePc" AutomationProperties.Name="Choose all local drives"/></WrapPanel>
-    <TextBlock x:Name="RulesPath" Text="No rule file selected" TextWrapping="Wrap"/><TextBlock Text="{Binding Text, ElementName=Target}" Margin="0,3,0,8" TextWrapping="Wrap"/>
-    <WrapPanel><Button Content="Match rules" Click="Match"/><Button Content="Compile rules…" Click="Compile"/></WrapPanel>
+    <TextBlock Text="YARA rule matching" FontSize="23" FontWeight="SemiBold"/><TextBlock Margin="0,6,0,10" TextWrapping="Wrap" Text="Compile your own rules or match a file, a folder or the entire PC against a trusted rule set."/>
+    <StackPanel x:Name="YaraActions">
+     <WrapPanel><Button Content="Install YARA" Click="InstallYara"/><Button Content="Choose rules" Click="PickRules"/><Button Content="Choose file" Tag="YARA" Click="PickFile"/><Button Content="Choose folder" Tag="YARA" Click="PickFolder"/><Button Content="Entire PC" Tag="YARA" Click="PickEntirePc" AutomationProperties.Name="YARA: choose all local drives"/></WrapPanel>
+     <TextBlock x:Name="RulesPath" Text="No rule file selected" TextWrapping="Wrap"/><TextBlock x:Name="YaraTarget" Text="No target selected" Margin="0,3,0,8" TextWrapping="Wrap"/>
+     <WrapPanel><Button Content="Match rules" Click="Match" Style="{StaticResource Primary}"/><Button Content="Compile rules…" Click="Compile"/></WrapPanel>
+    </StackPanel>
+    <Border x:Name="YaraRun" Visibility="Collapsed" Background="#EEF5F3" BorderBrush="#B7D1CB" BorderThickness="1" CornerRadius="6" Padding="12,10" Margin="0,12,0,0">
+     <DockPanel><Button x:Name="YaraCancel" Content="Cancel" Tag="YARA" Click="CancelJob" DockPanel.Dock="Right" VerticalAlignment="Center" Margin="12,0,0,0"/>
+      <StackPanel><ProgressBar x:Name="YaraBar" Height="14" Minimum="0" Maximum="100" Foreground="#176756" AutomationProperties.Name="YARA progress"/>
+       <TextBlock x:Name="YaraProgress" Margin="0,6,0,0" FontWeight="SemiBold" TextWrapping="Wrap"/>
+       <TextBlock x:Name="YaraCurrent" Foreground="#4A6266" TextTrimming="CharacterEllipsis"/></StackPanel></DockPanel></Border>
+    <Expander x:Name="YaraTools" Header="YARA command-line tools (advanced)"/>
    </StackPanel></ScrollViewer></TabItem>
    <TabItem Header="KicomAV"><ScrollViewer VerticalScrollBarVisibility="Auto"><StackPanel Margin="22">
-    <TextBlock Text="KicomAV scanner" FontSize="23" FontWeight="SemiBold"/><TextBlock Margin="0,6,0,10" Text="Install the Python-based scanner and its client and daemon into a private user environment." TextWrapping="Wrap"/>
-    <WrapPanel><Button Content="Install / repair KicomAV" Click="InstallKicom"/><Button Content="Update KicomAV signatures" Click="KicomUpdate"/></WrapPanel>
-    <WrapPanel><Button Content="Choose file" Click="PickFile"/><Button Content="Choose folder" Click="PickFolder"/><Button Content="Entire PC" Click="PickEntirePc" AutomationProperties.Name="Choose all local drives"/></WrapPanel>
-    <TextBlock Text="{Binding Text, ElementName=Target}" Margin="0,3,0,8" TextWrapping="Wrap"/><Button HorizontalAlignment="Left" Content="Scan with KicomAV" Click="KicomScan"/>
+    <TextBlock Text="KicomAV scanner" FontSize="23" FontWeight="SemiBold"/><TextBlock Margin="0,6,0,10" Text="Install the Python-based scanner and its client and daemon into a private environment." TextWrapping="Wrap"/>
+    <StackPanel x:Name="KicomActions">
+     <WrapPanel><Button Content="Install / repair KicomAV" Click="InstallKicom"/><Button Content="Update KicomAV signatures" Click="KicomUpdate"/></WrapPanel>
+     <WrapPanel><Button Content="Choose file" Tag="KicomAV" Click="PickFile"/><Button Content="Choose folder" Tag="KicomAV" Click="PickFolder"/><Button Content="Entire PC" Tag="KicomAV" Click="PickEntirePc" AutomationProperties.Name="KicomAV: choose all local drives"/></WrapPanel>
+     <TextBlock x:Name="KicomTarget" Text="No target selected" Margin="0,3,0,8" TextWrapping="Wrap"/><Button HorizontalAlignment="Left" Content="Scan with KicomAV" Click="KicomScan" Style="{StaticResource Primary}"/>
+    </StackPanel>
+    <Border x:Name="KicomRun" Visibility="Collapsed" Background="#EEF5F3" BorderBrush="#B7D1CB" BorderThickness="1" CornerRadius="6" Padding="12,10" Margin="0,12,0,0">
+     <DockPanel><Button x:Name="KicomCancel" Content="Cancel" Tag="KicomAV" Click="CancelJob" DockPanel.Dock="Right" VerticalAlignment="Center" Margin="12,0,0,0"/>
+      <StackPanel><ProgressBar x:Name="KicomBar" Height="14" Minimum="0" Maximum="100" Foreground="#176756" AutomationProperties.Name="KicomAV progress"/>
+       <TextBlock x:Name="KicomProgress" Margin="0,6,0,0" FontWeight="SemiBold" TextWrapping="Wrap"/>
+       <TextBlock x:Name="KicomCurrent" Foreground="#4A6266" TextTrimming="CharacterEllipsis"/></StackPanel></DockPanel></Border>
+    <Expander x:Name="KicomTools" Header="KicomAV command-line tools (advanced)"/>
    </StackPanel></ScrollViewer></TabItem>
    <TabItem x:Name="FindingsTab" Header="Findings"><Grid Margin="22,16"><Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="2*" MinHeight="90"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="*" MinHeight="70"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
     <TextBlock TextWrapping="Wrap" Margin="0,0,0,8"><Run Text="Detections" FontSize="20" FontWeight="SemiBold"/><Run Text="   Quarantine moves a file into Orbit's encoded per-user vault, where it cannot run. Restore puts it back. Delete removes it permanently. Files only an administrator can change are reported and left untouched."/></TextBlock>
@@ -56,7 +80,7 @@
     <WrapPanel Grid.Row="5" x:Name="QuarantineActions" Margin="0,8,0,0"><Button Content="Restore selected…" Click="RestoreSelected"/><Button Content="Delete selected permanently…" Click="PurgeSelected"/></WrapPanel>
    </Grid></TabItem>
   </TabControl>
-  <DockPanel Grid.Row="3" Margin="0,12,0,3"><Button Content="Cancel operation" DockPanel.Dock="Right" x:Name="CancelButton" Click="Cancel" IsEnabled="False"/><Button Content="Clear activity" DockPanel.Dock="Right" Click="ClearLog"/><TextBlock Text="Activity" FontWeight="SemiBold" VerticalAlignment="Center" FontSize="16" DockPanel.Dock="Left"/><StackPanel x:Name="ProgressPanel" Orientation="Horizontal" VerticalAlignment="Center" Margin="20,0,12,0" Visibility="Collapsed"><ProgressBar x:Name="Progress" Width="360" Height="14" Minimum="0" Maximum="100" Foreground="#176756" AutomationProperties.Name="Scan progress"/><TextBlock x:Name="ProgressText" Margin="12,0,0,0" VerticalAlignment="Center" FontWeight="SemiBold"/></StackPanel></DockPanel>
+  <DockPanel Grid.Row="3" Margin="0,12,0,3"><Button Content="Cancel all" DockPanel.Dock="Right" x:Name="CancelAll" Click="CancelEverything" IsEnabled="False"/><Button Content="Clear activity" DockPanel.Dock="Right" Click="ClearLog"/><TextBlock Text="Activity" FontWeight="SemiBold" VerticalAlignment="Center" FontSize="16"/></DockPanel>
   <TextBox x:Name="Log" Grid.Row="4" Background="#102B30" Foreground="#E6F3EF" FontFamily="Consolas" FontSize="12" IsReadOnly="True" Padding="10" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto" AutomationProperties.Name="Operation output"/>
  </Grid>
 </Window>
